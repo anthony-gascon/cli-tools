@@ -4,36 +4,9 @@ A collection of fast, lightweight, zero-dependency cross-platform command-line u
 
 ## Included Tools
 
-### `rmd` — Parallel Duplicate Finder & Bulk File Manager
-Recursively scans directories to find exact binary duplicates using parallel SHA-256 hashing, or filters files by wildcard pattern and byte size to safely delete or move them with interactive confirmation.
-
-#### Key Features
-- **High-speed parallel deduplication (`-d`)**: Pre-groups files by exact byte size in memory to skip unique files immediately, then computes SHA-256 hashes across all available CPU cores, keeping the newest file.
-- **Flexible filtering**: Filter by wildcard (`--name`), minimum size (`--min-size`), and maximum size (`--max-size`) with `b`, `k`, `m`, and `g` units (case-insensitive, supports decimals).
-- **Dynamic output formatting**: Automatically formats file sizes and recoverable space in the unit specified in your size filter (`B`, `KB`, `MB`, or `GB`).
-- **Safe workflow**: Interactive confirmation before deleting or moving (`--move`), plus read-only preview mode (`-l`) and grouped short flags (`-dl`).
-- **Auto-localized**: Automatically detects system locale (`LC_ALL`, `LC_MESSAGES`, `LANG`) for English (`en`) and Spanish (`es`), defaulting to English.
-
-#### Usage Examples
-```bash
-# Preview duplicate files (green = keep, red = delete)
-rmd -dl
-
-# Find and delete older duplicate files interactively
-rmd -d
-
-# Find duplicates larger than 10 MB and move them to a backup folder
-rmd -d --min-size 10M --move ./duplicates_backup
-
-# List all files smaller than 1 KB (output formatted in KB)
-rmd -l --max-size 1k
-
-# Delete all files matching a wildcard pattern
-rmd --name '*.tmp'
-
-# Move all .mp4 files to a specific directory
-rmd --name '*.mp4' --move ./videos
-```
+| Tool | Description | Documentation |
+| :--- | :--- | :--- |
+| **`rmd`** | Parallel SHA-256 duplicate finder and wildcard/size bulk file manager. | [Read docs →](tools/rmd/README.md) |
 
 ---
 
@@ -125,7 +98,7 @@ cli-tools/
 ├── shared/                         # Reusable core packages
 │   ├── i18n/                       # Dynamic locale detection and translation engine
 │   └── ui/                         # ANSI terminal color definitions
-├── tools/                          # Self-contained CLI utilities
+├── tools/                          # Self-contained CLI utilities (each with its own README.md)
 │   └── rmd/                        # Duplicate finder and bulk file manager
 └── installer/                      # Standalone cross-platform installer bundle
     ├── main.go
@@ -136,9 +109,10 @@ cli-tools/
 ```
 
 ## Adding a New Tool
-1. Create a new self-contained tool under `tools/<tool-name>/` with its `main.go`.
+1. Create a new self-contained tool under `tools/<tool-name>/` with its `main.go` and `README.md`.
 2. Add its shell completion scripts (`<tool-name>.bash`, `<tool-name>.zsh`, `<tool-name>.ps1`) under `installer/bundle/completions/<tool-name>/`.
-3. Run `make` — the `Makefile` and `installer` automatically discover, compile, and bundle the new tool.
+3. Add a row to the **Included Tools** table in this `README.md`.
+4. Run `make` — the `Makefile` and `installer` automatically discover, compile, and bundle the new tool.
 
 ## License
 MIT
