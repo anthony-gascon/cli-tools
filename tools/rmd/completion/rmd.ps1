@@ -29,7 +29,7 @@ Register-ArgumentCompleter -Native -CommandName rmd, rmd.exe -ScriptBlock {
         }
     }
 
-    $opts = @("-d", "--duplicates", "--name", "--min-size", "--max-size", "--move", "-l", "--list", "-h", "--help")
+    $opts = @("-d", "--duplicates", "--name", "--min-size", "--max-size", "--move", "--exclude", "-l", "--list", "-h", "--help")
     $opts | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object {
         [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
     }

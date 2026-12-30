@@ -35,4 +35,6 @@ var dictES = map[string]string{
 	"HELP_OPT_MOVE":      "      --move <dir>         Mueve los archivos afectados a <dir> en lugar de eliminarlos",
 	"HELP_OPT_L":         "  -l, --list               Solo lista los resultados sin modificar ni pedir confirmación",
 	"HELP_OPT_H":         "  -h, --help               Muestra esta ayuda y sale",
+	"ERR_EXCL_REQ":       "Error: --exclude requiere un nombre o ruta de carpeta (ej. --exclude .git).",
+	"HELP_OPT_EXCL":      "      --exclude <dir>      Excluye carpeta del escaneo (repetible o separada por comas)",
 }

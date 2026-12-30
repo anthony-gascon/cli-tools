@@ -4,10 +4,10 @@ _rmd_completions() {
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
 
-    opts="-d --duplicates --name --min-size --max-size --move -l --list -h --help"
+    opts="-d --duplicates --name --min-size --max-size --move --exclude -l --list -h --help"
 
     case "$prev" in
-        --move)
+        --move|--exclude)
             COMPREPLY=( $(compgen -d -- "$cur") )
             return 0
             ;;

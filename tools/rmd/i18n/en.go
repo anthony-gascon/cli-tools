@@ -35,4 +35,7 @@ var dictEN = map[string]string{
 	"HELP_OPT_MOVE":      "      --move <dir>         Move matched files to <dir> instead of deleting",
 	"HELP_OPT_L":         "  -l, --list               List results only without modifying or asking confirmation",
 	"HELP_OPT_H":         "  -h, --help               Show this help message and exit",
+    "ERR_EXCL_REQ":       "Error: --exclude requires a directory name or path (e.g. --exclude .git).",
+	"HELP_OPT_EXCL":      "      --exclude <dir>      Exclude directory from scan (repeatable or comma-separated)",
+
 }

@@ -23,8 +23,9 @@ type FilterOptions struct {
 	NamePattern string
 	MinBytes    int64
 	MaxBytes    int64
-	ExcludeDir  string
+	ExcludeDirs []string
 }
+
 
 var sizeRegex = regexp.MustCompile(`^([0-9]+(?:\.[0-9]+)?)([bBkKmMgG]?)$`)
 
@@ -74,23 +75,34 @@ func FindByFilter(opts FilterOptions) ([]FileEntry, int64, error) {
 	var results []FileEntry
 	var totalBytes int64
 
-	excludeAbs := ""
-	if opts.ExcludeDir != "" {
-		if abs, err := filepath.Abs(opts.ExcludeDir); err == nil {
-			excludeAbs = abs
+	excludeAbs := make(map[string]bool)
+	excludeNames := make(map[string]bool)
+
+	for _, dir := range opts.ExcludeDirs {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		if abs, err := filepath.Abs(dir); err == nil {
+			excludeAbs[abs] = true
+		}
+		// Si no tiene separadores de ruta (ej. ".git" o "node_modules"), también excluir por nombre base
+		if !strings.ContainsAny(dir, `/\`) {
+			excludeNames[dir] = true
 		}
 	}
 
 	err := filepath.WalkDir(opts.RootDir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil // Skip unreadable paths gracefully
+			return nil
 		}
 
-		if d.IsDir() {
-			if excludeAbs != "" {
-				if absPath, err := filepath.Abs(path); err == nil && absPath == excludeAbs {
-					return filepath.SkipDir
-				}
+		if d.IsDir() && path != opts.RootDir {
+			if excludeNames[d.Name()] {
+				return filepath.SkipDir
+			}
+			if absPath, err := filepath.Abs(path); err == nil && excludeAbs[absPath] {
+				return filepath.SkipDir
 			}
 			return nil
 		}

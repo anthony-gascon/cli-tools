@@ -18,9 +18,11 @@ type Config struct {
 	MinSizeRaw     string
 	MaxSizeRaw     string
 	MoveDir        string
+	ExcludeDirs    []string
 	ListOnly       bool
 	ShowHelp       bool
 }
+
 
 func main() {
 	tr := rmdi18n.NewTranslator()
@@ -61,13 +63,18 @@ func main() {
 		}
 	}
 
-	filter := scanner.FilterOptions{
-		RootDir:     ".",
-		NamePattern: cfg.NamePattern,
-		MinBytes:    minBytes,
-		MaxBytes:    maxBytes,
-		ExcludeDir:  cfg.MoveDir,
-	}
+	excluded := append([]string{}, cfg.ExcludeDirs...)
+    if cfg.MoveDir != "" {
+ 	  excluded = append(excluded, cfg.MoveDir)
+    }
+
+    filter := scanner.FilterOptions{
+ 	  RootDir:     ".",
+ 	  NamePattern: cfg.NamePattern,
+ 	  MinBytes:    minBytes,
+ 	  MaxBytes:    maxBytes,
+ 	  ExcludeDirs: excluded,
+    }
 
 	if cfg.DuplicatesMode {
 		fmt.Println(tr.T("SCANNING_DUP"))
@@ -165,6 +172,17 @@ func parseArgs(rawArgs []string, tr *i18n.Translator) (Config, error) {
 			cfg.ListOnly = true
 		case "-h", "--help":
 			cfg.ShowHelp = true
+        case "--exclude":
+ 		if i+1 >= len(args) {
+ 			return cfg, fmt.Errorf(tr.T("ERR_EXCL_REQ"))
+ 		}
+ 		i++
+ 		for _, part := range strings.Split(args[i], ",") {
+ 			if trimmed := strings.TrimSpace(part); trimmed != "" {
+ 				cfg.ExcludeDirs = append(cfg.ExcludeDirs, trimmed)
+ 			}
+ 		}
+
 		default:
 			return cfg, fmt.Errorf(tr.T("ERR_OPT_UNKNOWN", args[i]))
 		}
@@ -186,4 +204,5 @@ func printHelp(tr *i18n.Translator) {
 	fmt.Println(tr.T("HELP_OPT_MOVE"))
 	fmt.Println(tr.T("HELP_OPT_L"))
 	fmt.Println(tr.T("HELP_OPT_H"))
+	fmt.Println(tr.T("HELP_OPT_EXCL"))
 }
